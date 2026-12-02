@@ -39,7 +39,7 @@ h3{font-size:18px;font-weight:700}
 .nav a{flex:none;color:var(--ink);text-decoration:none;padding:12px 12px;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
 .nav a:hover{border-color:var(--blue)}
 .app .wrap{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
-.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:60px;max-height:calc(100vh - 76px);overflow-y:auto;scrollbar-width:thin}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:60px}
 .panel h3{margin:18px 0 8px;font-size:15px}
 .panel h3:first-child{margin-top:0}
 label.lb{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
@@ -154,7 +154,7 @@ table.t td.n,table.t th.n{text-align:right}
 .notes{columns:2 320px;gap:32px;color:var(--mut);font-size:14px;margin-top:18px}
 .notes p{margin:0 0 10px;break-inside:avoid}
 footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
-@media(max-width:900px){.app .wrap{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none;overflow:visible}.dyn .head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.app .wrap{grid-template-columns:minmax(0,1fr)}.panel{position:static}.dyn .head{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.row{grid-template-columns:28px minmax(0,1fr) auto;grid-template-areas:"rk nm pr" "rk bar bar" "rk det det"}.bar{height:8px}table.t{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);flex:none;text-align:left}.brand svg{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.bar span{transition:none}}
 </style>
@@ -333,8 +333,7 @@ function render(){
   const s=idx(st.start),n=st.n,ages=st.ages;save();
   $('start').value=st.start;$('start').min=iso(todayI);$('start').max=iso(lastI);$('ga').checked=st.ga;$('flex').checked=st.flex;
   $('fchips').hidden=!st.flex;[...$('fchips').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===st.fw));
-  const grp=g=>R.filter(r=>g==='shop'?SHOP(r):!SHOP(r)).map(r=>r.id),isGrp=g=>!!st.sel&&st.sel.length===grp(g).length&&grp(g).every(id=>st.sel.includes(id));
-  $('rchips').innerHTML=`<button type="button" class="chip" data-rs="all" aria-pressed="${!st.sel}">Alle</button>`+(MIXED?`<button type="button" class="chip" data-rs="g:snr" aria-pressed="${isGrp('snr')}">Nur Snow'n'Rail</button><button type="button" class="chip" data-rs="g:shop" aria-pressed="${isGrp('shop')}">Nur Ticketshops</button>`:'')+R.map(r=>`<button type="button" class="chip" data-rs="${r.id}" aria-pressed="${!!st.sel&&st.sel.includes(r.id)}">${esc(r.name)}</button>`).join('');
+  $('rchips').innerHTML=`<button type="button" class="chip" data-rs="all" aria-pressed="${!st.sel}">Alle</button>`+R.map(r=>`<button type="button" class="chip" data-rs="${r.id}" aria-pressed="${!!st.sel&&st.sel.includes(r.id)}">${esc(r.name)}</button>`).join('');
   const whole=st.flex&&st.fw>=999,w=!st.flex?0:whole?Math.max(s-todayI,lastI-s):st.fw;
   $('dn').textContent=n+(n===1?' Tag':' Tage');
   $('range').textContent=whole?`Günstigster Start im ganzen Winter (${lab(todayI)} bis ${labY(lastI)}) · ${n} ${n===1?'Skitag':'Skitage'}`:(st.flex?'Start zwischen '+lab(Math.max(todayI,s-w))+' und '+lab(Math.min(lastI,s+w))+' · ':'')+(n===1?labY(s):lab(s)+' bis '+labY(s+n-1));
@@ -488,6 +487,12 @@ $('grid').addEventListener('click',e=>{const c=e.target.closest('[data-day]');if
 const roC=new ResizeObserver(()=>drawSeason());roC.observe($('c1'));
 render();
 }
+
+// Seitenleiste läuft beim Scrollen mit der Seite mit und bleibt erst stehen, wenn ihr Ende (abwärts)
+// bzw. ihr Anfang (aufwärts) sichtbar ist – egal, wo die Maus ist.
+(function(){const pn=document.querySelector('.panel');if(!pn)return;const TOP=60,GAP=16,mq=matchMedia('(max-width:900px)');let last=scrollY,top=TOP;
+  const upd=()=>{if(mq.matches){pn.style.top='';last=scrollY;return}const minTop=Math.min(TOP,innerHeight-pn.offsetHeight-GAP),dy=scrollY-last;last=scrollY;top=Math.max(minTop,Math.min(TOP,top-dy));pn.style.top=top+'px'};
+  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);if(window.ResizeObserver)new ResizeObserver(upd).observe(pn);upd()})();
 </script>
 </body>
 </html>
