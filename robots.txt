@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://skipassvergleich.github.io/sitemap.xml
