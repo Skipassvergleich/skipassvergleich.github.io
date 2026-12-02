@@ -39,7 +39,7 @@ h3{font-size:18px;font-weight:700}
 .nav a{flex:none;color:var(--ink);text-decoration:none;padding:12px 12px;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
 .nav a:hover{border-color:var(--blue)}
 .app .wrap{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
-.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:60px}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:60px;max-height:calc(100vh - 76px);overflow-y:auto;scrollbar-width:thin}
 .panel h3{margin:18px 0 8px;font-size:15px}
 .panel h3:first-child{margin-top:0}
 label.lb{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
@@ -154,7 +154,7 @@ table.t td.n,table.t th.n{text-align:right}
 .notes{columns:2 320px;gap:32px;color:var(--mut);font-size:14px;margin-top:18px}
 .notes p{margin:0 0 10px;break-inside:avoid}
 footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
-@media(max-width:900px){.app .wrap{grid-template-columns:minmax(0,1fr)}.panel{position:static}.dyn .head{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.app .wrap{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none;overflow:visible}.dyn .head{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.row{grid-template-columns:28px minmax(0,1fr) auto;grid-template-areas:"rk nm pr" "rk bar bar" "rk det det"}.bar{height:8px}table.t{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);flex:none;text-align:left}.brand svg{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.bar span{transition:none}}
 </style>
@@ -359,7 +359,7 @@ function row(x,k,cheapest,max,s,n,ages,s0){
   const disc=shop?0:st.ga?(pl.alt?1-pl.total/pl.alt:0):(pl.total?1-pl.alt/pl.total:0),dp=Math.round(disc*100);
   const months=new Set();for(let i=s;i<s+n;i++)months.add(ym(i));const ovv=Math.max(0,...[...months].map(m=>r.ov[m]||0));
   let chg=0;for(let i=s;i<s+n;i++){const q=hseq(r.id,'adu',iso(i));if(q&&q.length>1)chg+=hv(q.at(-1))-hv(q[0])}
-  const tags=[x===cheapest?'<span class="tag b">Günstigste Wahl</span>':'',via?'<span class="tag b">Direkt im Ticketshop günstiger</span>':MIXED?(shop?'<span class="tag">Ticketshop</span>':'<span class="tag">Snow\'n\'Rail</span>'):'',r.model==='dynamisch'?'<span class="tag">Dynamischer Preis</span>':'',
+  const tags=[x===cheapest?'<span class="tag b">Günstigste Wahl</span>':'',via?'<span class="tag">Ticketshop</span>':MIXED?(shop?'<span class="tag">Ticketshop</span>':'<span class="tag">Snow\'n\'Rail</span>'):'',r.model==='dynamisch'?'<span class="tag">Dynamischer Preis</span>':'',
     chg>0?`<span class="tag r">seit ${labS(C0)} +${chf(chg)} (Erw.)</span>`:chg<0?`<span class="tag b">seit ${labS(C0)} −${chf(-chg)} (Erw.)</span>`:'',
     st.ga&&ovv>dp+1?`<span class="tag">bis −${ovv} % inkl. Bahn</span>`:'',st.flex&&s!==s0?`<span class="tag b">Start ${lab(s)}</span>`:''].join('');
   const sub=via?(S?(st.ga?`Snow'n'Rail mit GA ${chf(S.total)}`:`Snow'n'Rail ${chf(S.total)} · mit GA ${chf(S.alt)}`):'Online-Preis Ticketshop')
