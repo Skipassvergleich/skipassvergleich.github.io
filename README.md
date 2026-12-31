@@ -1,4 +1,4 @@
-# Skipassvergleich
+# Skipasspreise
 
 Skipass-Preise der Schweiz im Vergleich: Snow'n'Rail (SBB) und die Ticketshops der Bergbahnen, mit Preisverlauf für Gebiete mit dynamischen Preisen.
 
