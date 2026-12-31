@@ -77,6 +77,17 @@ input:focus-visible,select:focus-visible,button:focus-visible,.ga:focus-within{o
 .flex input:checked{background:var(--blue);border-color:var(--blue)}
 .flex input:checked::after{content:"";width:10px;height:6px;border:3px solid var(--bg);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 #rchips .chip{height:36px;font-size:14px}
+.dual{position:relative;height:30px;margin:4px 9px 0}
+.dual::before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:var(--line)}
+.dual .fill{position:absolute;top:13px;height:4px;border-radius:2px;background:var(--blue)}
+.dual input{position:absolute;left:-9px;width:calc(100% + 18px);top:0;height:30px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input::-webkit-slider-runnable-track{background:none;height:30px}
+.dual input::-moz-range-track{background:none}
+.dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:4px;border-radius:50%;background:var(--blue);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--blue);cursor:pointer}
+.dual input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--blue);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--blue);cursor:pointer}
+.dual input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--blue);outline-offset:2px}
+.dticks{display:flex;justify-content:space-between;margin:0 2px;font-size:12px;color:var(--mut)}
+#rtchips .chip{height:36px;font-size:14px}
 .res h2{margin-bottom:6px}
 .sum{color:var(--mut);margin:0 0 14px}
 .sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
@@ -192,6 +203,13 @@ footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
     <p class="range" id="plzinfo">Zeigt die Entfernung zu jedem Gebiet (Luftlinie).</p>
     <label class="lb" for="maxd" style="margin-top:10px">Höchstens</label>
     <select id="maxd"><option value="0">beliebig weit</option><option value="50">50 km</option><option value="75">75 km</option><option value="100">100 km</option><option value="150">150 km</option><option value="200">200 km</option></select>
+    <h3>Bewertung</h3>
+    <div class="dual" id="rtbox"><div class="fill" id="rtfill"></div>
+      <input type="range" id="rtlo" min="1" max="5" step="0.5" value="1" aria-label="Mindestens so viele Sterne">
+      <input type="range" id="rthi" min="1" max="5" step="0.5" value="5" aria-label="Höchstens so viele Sterne"></div>
+    <div class="dticks" aria-hidden="true"><span>1★</span><span>2★</span><span>3★</span><span>4★</span><span>5★</span></div>
+    <p class="range" id="rtinfo"></p>
+    <div class="chips" id="rtchips" style="margin-top:8px"><button type="button" class="chip" data-rr="4,5">4–5 ★</button><button type="button" class="chip" data-rr="3,5">3–5 ★</button><button type="button" class="chip" data-rr="2,4">2–4 ★</button><button type="button" class="chip" data-rr="1,5">Alle</button></div>
     <h3>Gebiete</h3>
     <div class="chips" id="rchips"></div>
     <h3>Preise</h3>
@@ -259,7 +277,7 @@ const firstI=Math.min(...R.map(r=>r.first)),lastI=Math.max(...R.map(r=>r.last));
 const CUROBS=(()=>{const s=new Set(),f=iso(firstI);for(const rid in H)for(const red in H[rid])for(const day in H[rid][red])if(day>=f)H[rid][red][day].forEach(e=>s.add(e[0]));return [...s].sort((a,b)=>a-b)})();
 const C0=CUROBS.length?OBS[CUROBS[0]]:(OBS[0]||DATA.d0);
 const todayI=Math.max(firstI,Math.floor((Date.now()-D0)/DAY));
-let st={start:null,n:2,ages:[35,35],sort:'p',month:null,cat:'adu',open:null,ga:false,cr:R[0]&&R[0].id,cc:'adu',flex:false,fw:3,sel:null,plz:'',maxd:0,h4:false};
+let st={start:null,n:2,ages:[35,35],sort:'p',month:null,cat:'adu',open:null,ga:false,cr:R[0]&&R[0].id,cc:'adu',flex:false,fw:3,sel:null,plz:'',maxd:0,h4:false,rlo:1,rhi:5};
 let H4=false; // 4-Stunden-Karte statt Skitage
 try{const s=JSON.parse(localStorage.getItem('skigebiet-transparent')||'null');if(s&&Array.isArray(s.ages))st={...st,...s}}catch(e){}
 if(Array.isArray(st.sel)){st.sel=st.sel.filter(id=>R.some(r=>r.id===id));if(!st.sel.length)st.sel=null}
@@ -268,7 +286,7 @@ if(!R.some(r=>r.id===st.cr))st.cr=R[0].id;
 const defStart=()=>{let i=todayI;while(dt(i).getUTCDay()!==6&&i<lastI)i++;return Math.min(i,lastI)};
 if(st.start==null||idx(st.start)<todayI||idx(st.start)>lastI)st.start=iso(defStart());
 st.month=ym(idx(st.start));
-const save=()=>{try{localStorage.setItem('skigebiet-transparent',JSON.stringify({start:st.start,n:st.n,ages:st.ages,sort:st.sort,cat:st.cat,ga:st.ga,cr:st.cr,cc:st.cc,flex:st.flex,fw:st.fw,sel:st.sel,plz:st.plz,maxd:st.maxd,h4:st.h4}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('skigebiet-transparent',JSON.stringify({start:st.start,n:st.n,ages:st.ages,sort:st.sort,cat:st.cat,ga:st.ga,cr:st.cr,cc:st.cc,flex:st.flex,fw:st.fw,sel:st.sel,plz:st.plz,maxd:st.maxd,h4:st.h4,rlo:st.rlo,rhi:st.rhi}))}catch(e){}};
 // ---------- Entfernung ab Postleitzahl (Luftlinie)
 const PLZ=DATA.plz||{};
 const kmTo=(a,b)=>{const t=x=>x*Math.PI/180,h=Math.sin(t(b[0]-a[0])/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(t(b[1]-a[1])/2)**2;return 12742*Math.asin(Math.sqrt(h))};
@@ -340,14 +358,19 @@ function render(){
   $('sort').value=st.sort;$('mode').textContent=(st.ga?'Preise mit GA (Snow\'n\'Rail)':'Normalpreise')+(R.some(SHOP)?' · Ticketshops: Online-Preis':'');
   const offs=[0];for(let k=1;k<=w;k++)offs.push(-k,k);
   const far=hm&&st.maxd?RS().filter(r=>{const k=dist(r);return k!=null&&k>st.maxd}):[];
-  const res=RS().filter(r=>!far.includes(r)).map(r=>{let best=null;for(const d of offs){const ns=s+d;if(ns<todayI||ns+n-1>lastI)continue;const pl=planH(r,ns,n,ages);if(pl.ok&&(!best||pl.total<best.pl.total))best={pl,s:ns}}
+  const rOn=st.rlo>1||st.rhi<5,rtOf=r=>{const t=r.rt||(r.dir&&r.dir.rt);return t?Math.round(t.v*10)/10:null};
+  const offR=rOn?RS().filter(r=>!far.includes(r)&&(rtOf(r)==null||rtOf(r)<st.rlo||rtOf(r)>st.rhi)):[];
+  $('rtlo').value=st.rlo;$('rthi').value=st.rhi;$('rtlo').style.zIndex=st.rlo>4.4?3:1;$('rthi').style.zIndex=2;$('rtfill').style.left=((st.rlo-1)/4*100)+'%';$('rtfill').style.right=((5-st.rhi)/4*100)+'%';
+  $('rtinfo').textContent=rOn?`Nur Gebiete mit ${fmt1(st.rlo)} bis ${fmt1(st.rhi)} Sternen`:'Alle Gebiete, auch ohne Bewertung';
+  [...$('rtchips').children].forEach(b=>{const [a,z]=b.dataset.rr.split(',').map(Number);b.setAttribute('aria-pressed',a===st.rlo&&z===st.rhi)});
+  const res=RS().filter(r=>!far.includes(r)&&!offR.includes(r)).map(r=>{let best=null;for(const d of offs){const ns=s+d;if(ns<todayI||ns+n-1>lastI)continue;const pl=planH(r,ns,n,ages);if(pl.ok&&(!best||pl.total<best.pl.total))best={pl,s:ns}}
     return best?{r,pl:best.pl,s:best.s,vo:volatility(r)}:{r,pl:planH(r,s,n,ages),s,vo:volatility(r)}});
   const ok=res.filter(x=>x.pl.ok),no=res.filter(x=>!x.pl.ok),payN=ages.filter(a=>a>=6).length||1;
   ok.forEach(x=>{x.pd=x.pl.total/n/(x.pl.cats.filter(c=>c.k).length||payN)});
   ok.sort({b:(a,b)=>((b.r.rt?b.r.rt.v:0)-(a.r.rt?a.r.rt.v:0))||a.pl.total-b.pl.total,p:(a,b)=>a.pl.total-b.pl.total,d:(a,b)=>a.pd-b.pd,v:(a,b)=>(b.vo?b.vo.sp:0)-(a.vo?a.vo.sp:0),n:(a,b)=>a.r.name.localeCompare(b.r.name),k:(a,b)=>((dist(a.r)??1e9)-(dist(b.r)??1e9))||a.pl.total-b.pl.total}[st.sort]);
   const cheapest=ok.length?ok.reduce((m,x)=>x.pl.total<m.pl.total?x:m):null,max=Math.max(1,...ok.map(x=>x.pl.total));
   $('head').textContent=cheapest?`Am günstigsten: ${cheapest.r.name} für CHF ${chf(cheapest.pl.total)}`+(st.flex?` ab ${lab(cheapest.s)}`:''):'Für diese Daten ist kein Gebiet buchbar';
-  $('sum').textContent=(whole?'Ganzer Winter · ':'')+`${H4?'4-Stunden-Karte':n+' '+(n===1?'Skitag':'Skitage')} · ${ages.length} ${ages.length===1?'Person':'Personen'} · ${ok.length} von ${res.length} ${res.length===1?'Gebiet':'Gebieten'} buchbar`+(far.length?` · ${far.length} weiter als ${st.maxd} km ausgeblendet`:'')+(cheapest&&ok.length>1?` · Spanne CHF ${chf(cheapest.pl.total)} bis ${chf(Math.max(...ok.map(x=>x.pl.total)))}`:'');
+  $('sum').textContent=(whole?'Ganzer Winter · ':'')+`${H4?'4-Stunden-Karte':n+' '+(n===1?'Skitag':'Skitage')} · ${ages.length} ${ages.length===1?'Person':'Personen'} · ${ok.length} von ${res.length} ${res.length===1?'Gebiet':'Gebieten'} buchbar`+(far.length?` · ${far.length} weiter als ${st.maxd} km ausgeblendet`:'')+(offR.length?` · ${offR.length} wegen Bewertung ausgeblendet`:'')+(cheapest&&ok.length>1?` · Spanne CHF ${chf(cheapest.pl.total)} bis ${chf(Math.max(...ok.map(x=>x.pl.total)))}`:'');
   $('list').innerHTML=ok.map((x,k)=>row(x,k,cheapest,max,x.s,n,ages,s)).join('');
   const noH4=H4?no.filter(x=>x.pl.why==='Keine 4-Stunden-Karte'):[],no2=no.filter(x=>!noH4.includes(x));
   $('na').innerHTML=(no2.length?`<h3>Nicht buchbar für diese Daten</h3><ul>${no2.map(x=>`<li><b>${esc(x.r.name)}</b>: ${esc(x.pl.why)}</li>`).join('')}</ul>`:'')+(noH4.length?`<h3>Ohne 4-Stunden-Karte</h3><p class="sum">${noH4.map(x=>esc(x.r.name)).join(', ')}</p>`:'');
@@ -468,6 +491,10 @@ $('rchips').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');i
 $('sort').addEventListener('change',e=>{st.sort=e.target.value;render()});
 $('plz').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,4);if(v!==e.target.value)e.target.value=v;if(v===st.plz)return;st.plz=v;if(!v||v.length===4)render();else{$('plzinfo').textContent='Bitte vierstellige Postleitzahl eingeben.';save()}});
 $('maxd').addEventListener('change',e=>{st.maxd=+e.target.value||0;render()});
+const setR=(lo,hi)=>{st.rlo=Math.max(1,Math.min(5,lo));st.rhi=Math.max(st.rlo,Math.min(5,hi));render()};
+$('rtlo').addEventListener('input',e=>{const v=+e.target.value;setR(Math.min(v,st.rhi),st.rhi)});
+$('rthi').addEventListener('input',e=>{const v=+e.target.value;setR(st.rlo,Math.max(v,st.rlo))});
+$('rtchips').addEventListener('click',e=>{const b=e.target.closest('[data-rr]');if(b){const [a,z]=b.dataset.rr.split(',').map(Number);setR(a,z)}});
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('list').addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o){st.open=st.open===o.dataset.o?null:o.dataset.o;render();return}
   const g=e.target.closest('[data-go]');if(g){st.start=g.dataset.go;st.month=ym(idx(st.start));render()}});
