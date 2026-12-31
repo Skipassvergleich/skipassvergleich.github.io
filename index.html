@@ -6,6 +6,10 @@
 <title>Skipasspreise Schweiz – Tagespreise der Skigebiete im Vergleich</title>
 <meta name="description" content="Skipasspreise: aktuelle Tagespreise der Schweizer Skigebiete mit dynamischen Preisen, Snow'n'Rail und Ticketshops im Vergleich. Günstigsten Skitag finden, Preisverlauf und Bewertungen.">
 <link rel="canonical" href="https://skipasspreise.ch/">
+<link rel="alternate" hreflang="de" href="https://skipasspreise.ch/">
+<link rel="alternate" hreflang="en" href="https://skipasspreise.ch/en/">
+<link rel="alternate" hreflang="fr" href="https://skipasspreise.ch/fr/">
+<link rel="alternate" hreflang="x-default" href="https://skipasspreise.ch/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -34,6 +38,11 @@ h3{font-size:18px;font-weight:700}
 .brand{display:flex;align-items:center;gap:14px}
 .brand svg{flex:none;width:52px;height:52px}
 .top p{margin:6px 0 0;opacity:.88}
+.top .hr{text-align:right}
+.top .lang{display:flex;gap:4px;justify-content:flex-end;margin:0 0 4px;opacity:1}
+.top .lang a{color:inherit;text-decoration:none;font-weight:700;font-size:14px;padding:3px 8px;border-radius:6px;border:1px solid transparent;opacity:.8}
+.top .lang a:hover{opacity:1;border-color:currentColor}
+.top .lang a[aria-current]{opacity:1;border-color:currentColor}
 .nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
 .nav a{flex:none;color:var(--ink);text-decoration:none;padding:12px 12px;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
@@ -177,7 +186,7 @@ footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
     <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M3 44 L19 16 L27 29 L33 20 L49 44 Z" fill="currentColor" opacity=".95"/><path d="M19 16 L23.5 24 L20 22.5 L16.5 25 Z M33 20 L36.5 26 L33.5 25 L30.5 27 Z" fill="var(--blue)"/><path d="M4 38 L14 33 L22 36 L31 29 L40 32 L48 26" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div><h1>Skipasspreise</h1><p>Was ein Skitag in der Schweiz kostet und wie sich die dynamischen Preise bewegen</p></div>
   </div>
-  <p id="stand"></p>
+  <div class="hr"><p class="lang" aria-label="Sprache"><a href="/" hreflang="de" lang="de">DE</a><a href="/en/" hreflang="en" lang="en">EN</a><a href="/fr/" hreflang="fr" lang="fr">FR</a></p><p id="stand"></p></div>
 </div></header>
 <nav class="nav" aria-label="Bereiche"><div class="wrap"><a href="#finder">Preisfinder</a><a href="#dynamik">Preisdynamik</a><a href="#cal">Kalender</a></div></nav>
 
@@ -254,12 +263,18 @@ const DATA=JSON.parse(document.getElementById('data').textContent);
 const P=DATA.p,N=DATA.n,R=DATA.r,H=DATA.h||{},OBS=DATA.obs||[],DAY=864e5;
 const toUTC=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
 const D0=toUTC(DATA.d0);
-const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],MN=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],MNL=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const LANG=document.documentElement.lang||'de';
+const LOC={de:{wd:['So','Mo','Di','Mi','Do','Fr','Sa'],mn:['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],mnl:['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']},
+  en:{wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mn:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],mnl:['January','February','March','April','May','June','July','August','September','October','November','December']},
+  fr:{wd:['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'],mn:['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'],mnl:['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']}}[LANG]||null;
+const WD=LOC.wd,MN=LOC.mn,MNL=LOC.mnl;
+{const a=document.querySelector('.lang a[hreflang="'+LANG+'"]');if(a)a.setAttribute('aria-current','page')}
 const $=id=>document.getElementById(id);
 const dt=i=>new Date(D0+i*DAY),iso=i=>dt(i).toISOString().slice(0,10),idx=s=>Math.round((toUTC(s)-D0)/DAY);
-const labD=d=>WD[d.getUTCDay()]+' '+d.getUTCDate()+'.'+(d.getUTCMonth()+1)+'.';
-const lab=i=>labD(dt(i)),labY=i=>lab(i)+dt(i).getUTCFullYear(),ym=i=>iso(i).slice(0,7);
-const labS=s=>labD(new Date(toUTC(s))),labSY=s=>labS(s)+s.slice(0,4);
+const labD=d=>LANG==='de'?WD[d.getUTCDay()]+' '+d.getUTCDate()+'.'+(d.getUTCMonth()+1)+'.':WD[d.getUTCDay()]+' '+d.getUTCDate()+' '+MN[d.getUTCMonth()];
+const YS=LANG==='de'?'':' ';
+const lab=i=>labD(dt(i)),labY=i=>lab(i)+YS+dt(i).getUTCFullYear(),ym=i=>iso(i).slice(0,7);
+const labS=s=>labD(new Date(toUTC(s))),labSY=s=>labS(s)+YS+s.slice(0,4);
 const chf=t=>{const s=(t/10).toFixed(2);const [a,b]=s.split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,"'")+'.'+b};
 const sgn=t=>(t>0?'+':t<0?'−':'±')+chf(Math.abs(t));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -313,7 +328,7 @@ function plan(r,s,n,ages){
   const legs=[];for(let k=n;k>0;k=prev[k].i)legs.unshift(prev[k]);
   return{ok:true,total:best[n],alt:alt[n],legs,cats};
 }
-const fmt1=v=>v.toFixed(1).replace('.',',');
+const fmt1=v=>LANG==='en'?v.toFixed(1):v.toFixed(1).replace('.',',');
 const rtTitle=r=>r.rt.t===2?`Bewertung ${fmt1(r.rt.v)} von 5 Sternen · ${r.rt.n}`:`Gesamtbewertung Skiresort.ch: ${fmt1(r.rt.v)} von 5 Sternen${r.rt.t?' (Testbericht)':' (anhand von Fakten, kein Testbericht)'}${r.rt.n?' · '+r.rt.n:''}`;
 const rtTxt=r=>r.rt.t===2?`★ ≈${fmt1(r.rt.v)}`:`★ ${fmt1(r.rt.v)}${r.rt.t?'':'*'}`;
 const starTag=r=>r.rt?`<span class="rt" title="${esc(rtTitle(r))}">${rtTxt(r)}</span>`:'';
