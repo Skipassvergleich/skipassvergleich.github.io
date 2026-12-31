@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://skipassvergleich.github.io/sitemap.xml
+Sitemap: https://skipasspreise.ch/sitemap.xml
